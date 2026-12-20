@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: grant-management-backend
+    env: python
+    region: oregon
+    plan: starter
+    branch: main
+    rootDir: backend
+    buildCommand: "pip install --upgrade pip && pip install -r requirements.txt"
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        value: sqlite:///./grant_system.db
+      - key: DEFAULT_LLM_PROVIDER
+        value: mock
+      - key: OPENALEX_EMAIL
+        value: dean_rd@kletech.ac.in
+      - key: PER_RUN_TOKEN_BUDGET
+        value: "50000"
+      - key: MAX_RETRIES
+        value: "3"
+      - key: DEFAULT_CURRENCY
+        value: INR_LAKHS
+      - key: DATA_RAW_DIR
+        value: ./data/raw
+      - key: DATA_PROCESSED_DIR
+        value: ./data/processed
+      - key: AUDIT_LOG_FILE
+        value: ./audit_trail.jsonl
+    disk:
+      name: grant-storage
+      mountPath: /app/data
+      sizeGB: 1
